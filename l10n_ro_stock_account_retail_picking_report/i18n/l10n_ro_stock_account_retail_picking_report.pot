@@ -30,15 +30,24 @@ msgstr ""
 
 #. module: l10n_ro_stock_account_retail_picking_report
 #: model_terms:ir.ui.view,arch_db:l10n_ro_stock_account_retail_picking_report.report_delivery_document
+msgid "<strong>Retail Price incl. VAT</strong>"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_picking_report
+#: model_terms:ir.ui.view,arch_db:l10n_ro_stock_account_retail_picking_report.report_delivery_document
 msgid "<strong>Retail Sale Value</strong>"
 msgstr ""
 
 #. module: l10n_ro_stock_account_retail_picking_report
 #: model:ir.model.fields,help:l10n_ro_stock_account_retail_picking_report.field_stock_picking__l10n_ro_retail_incoming
-msgid "At least one line brings goods into a retail location from outside it. Such a transfer prints as a reception note (NIR) showing the cost, the markup and the shelf price."
+msgid ""
+"At least one line brings goods into a retail location from outside it. Such "
+"a transfer prints as a reception note (NIR) showing the cost, the markup and"
+" the shelf price."
 msgstr ""
 
 #. module: l10n_ro_stock_account_retail_picking_report
+#: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_move__display_name
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_picking__display_name
@@ -46,6 +55,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: l10n_ro_stock_account_retail_picking_report
+#: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_move__id
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_move_line__id
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_picking__id
@@ -60,6 +70,11 @@ msgstr ""
 #. module: l10n_ro_stock_account_retail_picking_report
 #: model:ir.model.fields,field_description:l10n_ro_stock_account_retail_picking_report.field_stock_picking__l10n_ro_retail_incoming
 msgid "Reception Into a Shop"
+msgstr ""
+
+#. module: l10n_ro_stock_account_retail_picking_report
+#: model:ir.model,name:l10n_ro_stock_account_retail_picking_report.model_ir_actions_report
+msgid "Report Action"
 msgstr ""
 
 #. module: l10n_ro_stock_account_retail_picking_report

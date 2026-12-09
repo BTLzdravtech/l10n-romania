@@ -1,19 +1,10 @@
-## 19.0.1.20.1
+## 19.0.1.21.2
 
-- **The revenue of a delivery on notice is booked without VAT.** The notice
-  (418 = 707) took the sale line's unit price, which holds the VAT when the
-  sale tax is price-included and ignores the line discount; the invoice then
-  reversed 418 without VAT and left the difference on 418, with 707 inflated
-  by the same amount. The notice now books the line's untaxed, discounted
-  price, with the moved quantity converted to the unit the line is sold in.
-
-## 19.0.1.18.1
-
-- Fix the value of a receipt fed by several origin moves. In a two-step
-  transfer the FIFO split cuts the outgoing leg into one move per stock layer,
-  and all of them feed the receipt at the destination: the receipt was valued
-  from the first origin only and crashed with `Expected singleton` on the
-  origin reference. It now takes its share of the value of every origin.
+- **The negative stock compensation posts on the accounts of the move it
+  corrects.** It always went to the expense account, so an internal transfer
+  out of an empty warehouse was corrected on 607 instead of between the two
+  stock accounts. It now reuses the accounts of the move's Romanian type, in
+  red when the move was overvalued, and takes `force_period_date` as its date.
 
 ## 19.0.1.11.0
 

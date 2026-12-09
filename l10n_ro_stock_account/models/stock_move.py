@@ -445,9 +445,18 @@ class StockMove(models.Model):
         ro_internal_moves = ro_moves.filtered(
             lambda m: m.l10n_ro_move_type == "internal_transfer"
         )
-        ro_internal_moves._set_value()
+        # The value of a transfer is read off the purchase lines and their
+        # bills, which a warehouse user may not read: valuing is the system's
+        # job, not a right the user validating the transfer must hold.
+        ro_internal_moves.sudo()._set_value()
         res = super()._action_done(cancel_backorder=cancel_backorder)
-        for move in ro_moves:
+        # Selling a FIFO product across several layers splits the move per
+        # layer inside ``super()``: the new moves are in ``res`` only, and
+        # leaving them out skipped their extra entries altogether.
+        done_moves = ro_moves | res.filtered(
+            lambda m: m.is_l10n_ro_record and m.state == "done"
+        )
+        for move in done_moves:
             move._create_account_move_ro_extra()
         return res
 
@@ -467,6 +476,7 @@ class StockMove(models.Model):
     def _create_account_move_ro_extra(self):
         """Create account move for specific location or analytic."""
         account_moves = self.env["account.move"]
+        AccountMove = self.env["account.move"].sudo()
         for move in self:
             aml_vals_list = []
             if move._should_create_account_move():
@@ -475,7 +485,9 @@ class StockMove(models.Model):
                     account_list, aml_vals_list
                 )
                 if aml_vals_list:
-                    account_move = self.env["account.move"].create(
+                    # Like core ``_create_account_move``: whoever validates the
+                    # transfer (a warehouse user) needs no accounting rights.
+                    account_move = AccountMove.create(
                         {
                             "l10n_ro_extra_stock_move_id": move.id,
                             "journal_id": self.company_id.account_stock_journal_id.id,
@@ -734,7 +746,7 @@ class StockMove(models.Model):
                 "account_id": debit_acc.id,
                 "name": self.reference,
                 "product_id": self.product_id.id,
-                "purchase_line_id": self.purchase_line_id.id,
+                "l10n_ro_purchase_line_id": self.purchase_line_id.id,
                 "quantity": self.product_qty,
                 "debit": value,
                 "credit": 0,
@@ -744,7 +756,7 @@ class StockMove(models.Model):
                 "account_id": credit_acc.id,
                 "name": self.reference,
                 "product_id": self.product_id.id,
-                "purchase_line_id": self.purchase_line_id.id,
+                "l10n_ro_purchase_line_id": self.purchase_line_id.id,
                 "quantity": self.product_qty,
                 "debit": 0,
                 "credit": value,
