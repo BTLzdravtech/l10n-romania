@@ -654,6 +654,16 @@ msgstr "DVI"
 #. module: l10n_ro_dvi
 #. odoo-python
 #: code:addons/l10n_ro_dvi/models/l10n_ro_account_dvi.py:0
+msgid ""
+"The reception of the goods on DVI %(dvi)s is not processed yet. Validate the reception first, then post the DVI.\n"
+"Receptions not validated: %(pickings)s"
+msgstr ""
+"Recepția mărfii de pe DVI-ul %(dvi)s nu este procesată încă. Validați întâi recepția, apoi postați DVI-ul.\n"
+"Recepții nevalidate: %(pickings)s"
+
+#. module: l10n_ro_dvi
+#. odoo-python
+#: code:addons/l10n_ro_dvi/models/l10n_ro_account_dvi.py:0
 msgid "Set the customs broker on DVI %s."
 msgstr ""
 
@@ -915,3 +925,49 @@ msgstr "luat din DVI dacă există"
 #~ msgstr ""
 #~ "Total debit - credit pentru a deschide vizualizări grafice semnificative "
 #~ "din rapoarte"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,field_description:l10n_ro_dvi.field_l10n_ro_account_dvi__picking_ids
+msgid "Receptions"
+msgstr "Recepții"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi__picking_ids
+msgid ""
+"Receptions the DVI is booked on as landed cost. Proposed from the purchase "
+"orders of the invoices; change them when the goods declared in customs came "
+"in on another reception."
+msgstr ""
+"Recepțiile pe care se înregistrează DVI-ul ca cost suplimentar. Se propun din "
+"comenzile de achiziție ale facturilor; modificați-le când marfa declarată în "
+"vamă a intrat pe altă recepție."
+
+#. module: l10n_ro_dvi
+#: model_terms:ir.ui.view,arch_db:l10n_ro_dvi.view_account_dvi_form
+msgid "Load Lines from Receptions"
+msgstr "Încarcă liniile din recepții"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,field_description:l10n_ro_dvi.field_l10n_ro_account_dvi_line__customs_value
+msgid "Customs Value"
+msgstr "Valoare în vamă"
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi_line__customs_value
+msgid ""
+"Value declared in customs for the whole line, in the customs currency. Used "
+"for lines without an invoice line."
+msgstr ""
+"Valoarea declarată în vamă pentru toată linia, în moneda vamală. Se folosește "
+"pentru liniile fără linie de factură."
+
+#. module: l10n_ro_dvi
+#: model:ir.model.fields,help:l10n_ro_dvi.field_l10n_ro_account_dvi__invoice_ids
+msgid ""
+"Purchase invoices of the goods declared in customs. Leave empty when the "
+"goods are not bought (processing for a foreign partner): the lines are then "
+"loaded from the receptions and their customs value written by hand."
+msgstr ""
+"Facturile de achiziție ale mărfii declarate în vamă. Lăsați gol când marfa nu "
+"se cumpără (prelucrare în lohn pentru un partener extern): liniile se încarcă "
+"atunci din recepții, iar valoarea în vamă se completează manual."

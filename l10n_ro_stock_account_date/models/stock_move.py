@@ -21,6 +21,10 @@ class StockMove(models.Model):
             moves_todo |= super(StockMove, self - ro_moves)._action_done(
                 cancel_backorder=cancel_backorder
             )
+        # Compute "now" once so all moves without an explicit date fall into
+        # the same group (Datetime.now() changes between calls). Passed via
+        # context to keep the signature that other modules override.
+        ro_moves = ro_moves.with_context(l10n_ro_move_date_now=fields.Datetime.now())
         for moves_date, move_ids in groupby(
             ro_moves, key=lambda move: move.l10n_ro_get_move_date()
         ):
@@ -42,17 +46,23 @@ class StockMove(models.Model):
     def l10n_ro_get_move_date(self):
         self.ensure_one()
         new_date = self.env.context.get("force_period_date")
-        now = fields.Date.today()
+        # Keep the time: stock.move.date is a Datetime, a bare date would be
+        # stored as 00:00 UTC (e.g. 01:00 in the user's timezone).
+        now = self.env.context.get("l10n_ro_move_date_now") or fields.Datetime.now()
         if not new_date:
             if self.picking_id.l10n_ro_accounting_date:
                 new_date = self.picking_id.l10n_ro_accounting_date
             elif self.is_inventory:
                 new_date = self.date
             elif "raw_material_production_id" in self._fields:
-                if self.raw_material_production_id:
-                    new_date = self.raw_material_production_id.date_start
-                elif self.production_id:
-                    new_date = self.production_id.date_start
+                production = self.raw_material_production_id or self.production_id
+                # a production is booked on the day it ends; an end still ahead
+                # is a plan, not the day the work was done: it is booked today
+                finished = production.date_finished
+                if finished and finished.date() <= now.date():
+                    new_date = finished
+                elif production:
+                    new_date = now
             if not new_date:
                 new_date = now
         return new_date
@@ -90,9 +100,11 @@ class StockMove(models.Model):
         if move_date > now:
             raise UserError(
                 self.env._(
-                    "Cannot validate stock move due to date restriction."
-                    " The date must be before %(last_posting_date)s",
-                    last_posting_date=last_posting_date,
+                    "Cannot validate stock move due to date restriction:"
+                    " %(move_date)s is in the future, the date must be"
+                    " %(today)s at the latest.",
+                    move_date=move_date,
+                    today=now,
                 )
             )
         lock = company._get_lock_date_violations(

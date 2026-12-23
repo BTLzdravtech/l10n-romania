@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo import api, fields, models
+from odoo.tools.misc import formatLang
 
 # Romanian move types of goods received into stock from a third party.
 NIR_MOVE_TYPES = (
@@ -120,9 +121,24 @@ class StockPicking(models.Model):
                     move.product_id.uom_id,
                     round=False,
                 )
-            subtotal = sum(mls.mapped("l10n_ro_price_subtotal"))
-            charges = sum(mls.mapped("l10n_ro_additional_charges"))
-            tax = sum(mls.mapped("l10n_ro_price_tax"))
+            # A receipt note records what entered the books: the values of the
+            # valuation, in the currency of the company, whatever the currency
+            # the goods were bought in.
+            company_currency = self.company_id.currency_id
+            subtotal = charges = tax = 0.0
+            for ml in mls:
+                valued = ml._get_l10n_ro_values_from_stock_move()
+                subtotal += valued["l10n_ro_price_subtotal"]
+                charges += valued["l10n_ro_additional_charges"]
+                line_tax = ml.l10n_ro_price_tax
+                if (
+                    ml.l10n_ro_currency_id
+                    and ml.l10n_ro_currency_id != company_currency
+                ):
+                    line_tax = ml.l10n_ro_currency_id._convert(
+                        line_tax, company_currency, self.company_id, ml.date
+                    )
+                tax += line_tax
             # Packages are expressed in the move's packaging UoM when it
             # differs from the product UoM, falling back to the product's own
             # packaging (the first secondary ``uom_ids``).
@@ -134,7 +150,7 @@ class StockPicking(models.Model):
                 packages = move.product_id.uom_id._compute_quantity(
                     qty, packaging_uom, round=False
                 )
-            currency = mls[:1].l10n_ro_currency_id or self.company_id.currency_id
+            currency = company_currency
             # Subtotal = goods value + landed charges (net, excl. VAT);
             # Total = subtotal + VAT.
             net = subtotal + charges
@@ -153,6 +169,9 @@ class StockPicking(models.Model):
                     "packages": packages,
                     "packaging_uom": packaging_uom if packages else False,
                     "additional_charges": charges,
+                    # the unit price once the additional costs are in: what
+                    # one unit stands in the books at
+                    "price_unit_final": (net / qty) if qty else 0.0,
                     "subtotal": net,
                     "tax": tax,
                     "total": net + tax,
@@ -312,3 +331,9 @@ class StockPicking(models.Model):
                 pick.l10n_ro_amount_untaxed += line.l10n_ro_price_subtotal
                 pick.l10n_ro_amount_tax += line.l10n_ro_price_tax
                 pick.l10n_ro_amount_total += line.l10n_ro_price_total
+
+    def _l10n_ro_report_number(self, value, digits=2):
+        """Format an amount or a quantity for the printed NIR / aviz in the
+        report language (1.016,67 in Romanian), not with a fixed English
+        pattern."""
+        return formatLang(self.env, value or 0.0, digits=digits)
